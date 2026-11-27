@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yash Gudgila | Business Intelligence Developer</title>
+<meta name="description" content="Power BI and SQL developer specializing in US healthcare revenue cycle analytics.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --canvas:#E7E9ED; --visual:#FFFFFF; --ink:#1E2430; --muted:#5D6675;
+    --gold:#F2C811; --teal:#1F6F78; --teal-soft:#DCEDEE; --line:#D3D7DE; --hover:#F4F5F7;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--canvas);color:var(--ink);
+    font-family:"Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:16px;line-height:1.5}
+  h1,h2,h3{font-family:"Sora",system-ui,sans-serif;margin:0}
+  a{color:inherit}
+  :focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+  .app{max-width:1200px;margin:0 auto;padding:20px;display:flex;flex-direction:column;gap:14px;min-height:100vh}
+
+  /* Title bar */
+  .titlebar{background:var(--visual);border:1px solid var(--line);border-top:5px solid var(--gold);
+    padding:18px 22px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px}
+  h1{font-size:clamp(1.6rem,3.2vw,2.3rem);font-weight:700;letter-spacing:-0.015em}
+  .role{margin:2px 0 0;color:var(--muted);font-size:1.05rem}
+  .head-right{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+  .refresh{margin:0;font-size:.85rem;color:var(--muted)}
+  .actions{display:flex;gap:8px;flex-wrap:wrap}
+  .btn{display:inline-block;text-decoration:none;font-weight:600;padding:8px 16px;border:1px solid var(--ink);border-radius:3px;font-size:.95rem}
+  .btn.primary{background:var(--ink);color:#fff}
+  .btn:hover{background:var(--hover)} .btn.primary:hover{background:#343c4c}
+
+  /* Report canvas */
+  .page{display:none;grid-template-columns:repeat(12,1fr);gap:14px}
+  .page.active{display:grid}
+  .s3{grid-column:span 3}.s5{grid-column:span 5}.s7{grid-column:span 7}.s12{grid-column:span 12}
+  .visual{background:var(--visual);border:1px solid var(--line);border-radius:3px;padding:16px 18px}
+  .visual h2{font-size:1rem;font-weight:600;margin-bottom:12px}
+  .note{color:var(--muted);font-size:.9rem;margin:0 0 10px}
+
+  /* KPI cards */
+  .kpi{display:flex;flex-direction:column;justify-content:center;border-left:4px solid var(--gold)}
+  .num{font-family:"Sora",sans-serif;font-size:2.5rem;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
+  .lbl{color:var(--muted)}
+
+  /* Gantt */
+  .g-row{display:grid;grid-template-columns:150px 1fr;align-items:center;gap:12px;margin:9px 0}
+  .g-label{font-size:.92rem;line-height:1.2}
+  .g-label small{display:block;color:var(--muted);font-size:.8rem}
+  .g-label.child{padding-left:14px;color:var(--muted)}
+  .track{position:relative;height:24px;background:#F3F4F6;border-radius:2px}
+  .gbar{position:absolute;top:0;bottom:0;border-radius:2px;width:0}
+  .gbar.job{background:var(--teal)}
+  .gbar.proj{background:var(--teal-soft);border:1px solid var(--teal)}
+  .gbar.now{background:var(--gold)}
+  .axis{position:relative;height:18px;font-size:.78rem;color:var(--muted)}
+  .axis span{position:absolute;transform:translateX(-50%)}
+  .gantt-wrap .axis-row{display:grid;grid-template-columns:150px 1fr;gap:12px}
+
+  /* Bar charts */
+  .b-row{display:grid;grid-template-columns:minmax(120px,190px) 1fr 52px;align-items:center;gap:10px;margin:10px 0}
+  .b-label{font-size:.92rem;line-height:1.25}
+  .b-label small{display:block;color:var(--muted);font-size:.8rem}
+  .b-track{height:20px;background:#F3F4F6;border-radius:2px}
+  .bbar{height:100%;width:0;background:var(--teal);border-radius:2px}
+  .bbar.gold{background:var(--gold)}
+  .b-val{font-family:"Sora",sans-serif;font-weight:600;font-size:.95rem;text-align:right;font-variant-numeric:tabular-nums}
+  .grow{transition:width .9s cubic-bezier(.2,.7,.2,1)}
+
+  .about p{margin:0 0 12px}
+  .cert{display:flex;align-items:center;gap:12px;background:#FFF8D6;border:1px solid var(--gold);padding:10px 12px;border-radius:3px}
+  .cert-mark{width:34px;height:34px;flex:none;background:var(--gold);border-radius:50%;display:grid;place-items:center;font-family:"Sora";font-weight:700;font-size:.8rem}
+
+  /* Slicer + matrix */
+  .slicer{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+  .slicer-title{font-weight:600;margin-right:6px}
+  .chip-btn{font:inherit;font-size:.92rem;padding:6px 14px;border:1px solid var(--line);background:#fff;border-radius:3px;cursor:pointer}
+  .chip-btn[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+  table{width:100%;border-collapse:collapse;font-size:.94rem}
+  th{text-align:left;font-weight:600;padding:8px 10px;border-bottom:2px solid var(--ink)}
+  td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+  tbody tr{cursor:pointer}
+  tbody tr:hover td{background:var(--hover)}
+  tbody tr.selected td{background:var(--teal-soft)}
+  tbody tr.selected td:first-child{box-shadow:inset 4px 0 0 var(--teal)}
+  .client{font-weight:600}
+  .detail h2{font-size:1.25rem;margin-bottom:2px}
+  .eng{margin:0 0 14px;color:var(--muted)}
+  .meta{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 14px}
+  .meta dt{font-size:.8rem;color:var(--muted)} .meta dd{margin:0;font-weight:600}
+  .detail h3{font-size:.95rem;margin:4px 0 6px}
+  .detail ul{margin:0 0 14px;padding-left:18px} .detail li{margin-bottom:6px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{font-size:.82rem;padding:3px 10px;background:var(--hover);border:1px solid var(--line);border-radius:12px}
+
+  /* Fields pane */
+  .fields details{border-bottom:1px solid var(--line)}
+  .fields summary{cursor:pointer;padding:10px 4px;font-weight:600;list-style:none;display:flex;align-items:center;gap:10px}
+  .fields summary::-webkit-details-marker{display:none}
+  .fields summary::before{content:"";width:0;height:0;border-left:6px solid var(--ink);border-top:5px solid transparent;border-bottom:5px solid transparent;transition:transform .15s}
+  .fields details[open] summary::before{transform:rotate(90deg)}
+  .tbl-icon{width:16px;height:14px;border:2px solid var(--teal);border-radius:2px;position:relative}
+  .tbl-icon::after{content:"";position:absolute;left:0;right:0;top:3px;border-top:2px solid var(--teal)}
+  .fields ul{list-style:none;margin:0 0 10px;padding:0 0 0 38px}
+  .fields li{display:flex;align-items:center;gap:8px;padding:3px 0;font-size:.94rem}
+  .fields li::before{content:"";width:12px;height:12px;flex:none;background:var(--teal);border-radius:2px}
+  .stack{display:flex;flex-direction:column;gap:14px}
+  .how li{margin-bottom:8px}
+
+  /* Page tabs */
+  .tabs{display:flex;gap:2px;background:var(--visual);border:1px solid var(--line);padding:0 8px;overflow-x:auto}
+  .tabs button{font:inherit;font-weight:600;background:none;border:0;padding:12px 18px;cursor:pointer;color:var(--muted);
+    border-bottom:3px solid transparent;white-space:nowrap}
+  .tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--gold)}
+  .tabs button:hover{color:var(--ink)}
+  main{flex:1}
+
+  @media (max-width:860px){
+    .s5,.s7,.s12{grid-column:span 12}
+    .s3{grid-column:span 6}
+    .head-right{align-items:flex-start}
+    .g-row,.gantt-wrap .axis-row{grid-template-columns:110px 1fr}
+  }
+  @media (max-width:480px){
+    .app{padding:12px}
+    .num{font-size:2rem}
+    .meta{grid-template-columns:1fr}
+    th:nth-child(4),td:nth-child(4){display:none}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .grow,.fields summary::before{transition:none}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="titlebar">
+    <div>
+      <h1>Yash Gudgila</h1>
+      <p class="role">Business Intelligence Developer for healthcare revenue cycle analytics, using Power BI, SQL and Microsoft Fabric</p>
+    </div>
+    <div class="head-right">
+      <p class="refresh">Data refreshed November 2026</p>
+      <div class="actions">
+        <a class="btn primary" href="mailto:yash.gudgila123@gmail.com">Email me</a>
+        <a class="btn" href="https://www.linkedin.com/in/yashgudgila" target="_blank" rel="noopener">LinkedIn</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Page 1: Overview -->
+    <section class="page active" id="page-overview" role="tabpanel" aria-labelledby="tab-overview">
+      <div class="visual kpi s3"><span class="num" data-target="4" data-suffix="+">4+</span><span class="lbl">Years building BI solutions</span></div>
+      <div class="visual kpi s3"><span class="num" data-target="65" data-suffix="+">65+</span><span class="lbl">Power BI and SSRS reports delivered</span></div>
+      <div class="visual kpi s3"><span class="num" data-target="9" data-suffix="">9</span><span class="lbl">Semantic models built since Nov 2025</span></div>
+      <div class="visual kpi s3"><span class="num" data-target="4" data-suffix="">4</span><span class="lbl">US healthcare clients served</span></div>
+
+      <div class="visual s7 gantt-wrap">
+        <h2>Career timeline</h2>
+        <div id="gantt"></div>
+        <div class="axis-row"><span></span><div class="axis" id="axis"></div></div>
+      </div>
+
+      <div class="visual s5">
+        <h2>Reports delivered by employer</h2>
+        <div id="byEmployer"></div>
+      </div>
+
+      <div class="visual s7">
+        <h2>Measured impact</h2>
+        <p class="note">Improvements delivered at Cognizant, by metric</p>
+        <div id="impact"></div>
+      </div>
+
+      <div class="visual s5 about">
+        <h2>About me</h2>
+        <p>I turn healthcare revenue cycle data into Power BI reporting that finance and operations teams trust. I work across Denials, Accounts Receivable, Collections, Transactions, and Patient Estimates.</p>
+        <p>I build semantic models on Microsoft Fabric, write the SQL layer underneath them, and validate every number against the source system. I work in real time with US teams.</p>
+        <div class="cert">
+          <span class="cert-mark" aria-hidden="true">MS</span>
+          <span>Microsoft Certified: Power BI Data Analyst Associate (PL-300)</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Page 2: Projects -->
+    <section class="page" id="page-projects" role="tabpanel" aria-labelledby="tab-projects">
+      <div class="visual s12 slicer" role="group" aria-label="Filter projects by employer">
+        <span class="slicer-title">Employer</span>
+        <button class="chip-btn" data-filter="all" aria-pressed="true">All</button>
+        <button class="chip-btn" data-filter="Parable Associates" aria-pressed="false">Parable Associates</button>
+        <button class="chip-btn" data-filter="Cognizant" aria-pressed="false">Cognizant</button>
+      </div>
+
+      <div class="visual s7">
+        <h2>Client engagements</h2>
+        <p class="note">Select a row to see the details</p>
+        <table>
+          <thead><tr><th>Client</th><th>Engagement</th><th>Employer</th><th>Key output</th></tr></thead>
+          <tbody id="projRows"></tbody>
+        </table>
+      </div>
+
+      <div class="visual s5 detail" id="detail" aria-live="polite"></div>
+    </section>
+
+    <!-- Page 3: Skills and contact -->
+    <section class="page" id="page-skills" role="tabpanel" aria-labelledby="tab-skills">
+      <div class="visual s5 fields">
+        <h2>Skills</h2>
+        <p class="note">Expand a table to see its fields</p>
+        <div id="fields"></div>
+      </div>
+
+      <div class="s7 stack">
+        <div class="visual how">
+          <h2>How I work</h2>
+          <ul>
+            <li>I reconcile report outputs against source systems before anything reaches a client.</li>
+            <li>I document metric definitions and business logic so reports are easy to maintain.</li>
+            <li>I translate business questions into reporting requirements with analytics managers and stakeholders.</li>
+            <li>I tune DAX, SQL and model design so reports stay fast as data grows.</li>
+          </ul>
+        </div>
+        <div class="visual">
+          <h2>Certification</h2>
+          <div class="cert">
+            <span class="cert-mark" aria-hidden="true">MS</span>
+            <span>Microsoft Certified: Power BI Data Analyst Associate (PL-300)</span>
+          </div>
+        </div>
+        <div class="visual">
+          <h2>Education</h2>
+          <p style="margin:0"><strong>Bachelor of Engineering, Computer Science</strong><br>
+          Savitribai Phule Pune University, 2022. CGPA 8.11/10</p>
+        </div>
+        <div class="visual">
+          <h2>Let's talk</h2>
+          <p class="note">I am open to Business Intelligence and Power BI developer roles.</p>
+          <div class="actions">
+            <a class="btn primary" href="mailto:yash.gudgila123@gmail.com">Email me</a>
+            <a class="btn" href="https://www.linkedin.com/in/yashgudgila" target="_blank" rel="noopener">LinkedIn</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="tabs" role="tablist" aria-label="Report pages">
+    <button role="tab" id="tab-overview" aria-controls="page-overview" aria-selected="true">Overview</button>
+    <button role="tab" id="tab-projects" aria-controls="page-projects" aria-selected="false" tabindex="-1">Projects</button>
+    <button role="tab" id="tab-skills" aria-controls="page-skills" aria-selected="false" tabindex="-1">Skills and contact</button>
+  </nav>
+</div>
+
+<script>
+const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- Data (from resume) ---------- */
+const timeline = [
+  {label:'Cognizant', sub:'MSBI Developer', start:[2022,7], end:[2025,9], kind:'job'},
+  {label:'Excellus', start:[2022,7], end:[2023,7], kind:'proj', child:true},
+  {label:'Altera', start:[2023,8], end:[2025,9], kind:'proj', child:true},
+  {label:'Parable Associates', sub:'BI Developer', start:[2025,11], end:null, kind:'now'}
+];
+const byEmployer = [
+  {label:'Cognizant', sub:'Power BI and SSRS', value:50, text:'50+'},
+  {label:'Parable Associates', sub:'8 Power BI, 10+ SSRS', value:18, text:'18+', gold:true}
+];
+const impact = [
+  {label:'Reporting efficiency', value:60, text:'+60%'},
+  {label:'Query performance', value:50, text:'+50%'},
+  {label:'Data retrieval speed', sub:'Altera', value:50, text:'+50%'},
+  {label:'Claims operational efficiency', sub:'Excellus', value:40, text:'+40%'},
+  {label:'Data processing time', value:30, text:'\u221230%'},
+  {label:'Manual reporting effort', value:30, text:'\u221230%'}
+];
+const projects = [
+  {id:'simonmed', name:'SimonMed Imaging', title:'Revenue cycle analytics', company:'Parable Associates',
+   domain:'Outpatient radiology', output:'5 dashboards, 5 semantic models',
+   points:['Built 5 Power BI dashboards (Denials, A/R, Transactions, Patient Estimates, and Executive Summary), each on its own semantic model.',
+           'Created SQL views that consolidate multiple standard source tables into fact tables, giving the models a clean, reusable reporting layer.',
+           'Delivered the full dashboard suite ahead of schedule, earning strong client appreciation and a key win for the company.'],
+   tools:['Power BI','DAX','Semantic models','SQL views','Star schema']},
+  {id:'bvep', name:'Bridgeview Eye Partners', title:'Reporting modernization', company:'Parable Associates',
+   domain:'Eye care provider group', output:'10+ SSRS, 3 Power BI, 4 models rebuilt',
+   points:['Developed 10+ SSRS reports and 3 Power BI reports supporting revenue cycle reporting.',
+           'Rebuilt all 4 of the client\u2019s existing semantic models in Power BI on a Microsoft Fabric lakehouse, at the client\u2019s request.'],
+   tools:['SSRS','Power BI','Microsoft Fabric','Lakehouse']},
+  {id:'altera', name:'Altera', title:'Healthcare analytics', company:'Cognizant', period:'Aug 2023 to Sep 2025',
+   domain:'Digital healthcare', output:'PL/SQL migration, SSRS framework',
+   points:['Served as the first technical resource and senior BI developer on the account.',
+           'Migrated legacy PL/SQL to T-SQL on SQL Server, improving data retrieval speed by 50%.',
+           'Built and deployed an enterprise SSRS reporting framework.'],
+   tools:['T-SQL','SQL Server','SSRS','Data warehousing']},
+  {id:'excellus', name:'Excellus', title:'Health insurance claims reporting', company:'Cognizant', period:'Jul 2022 to Jul 2023',
+   domain:'Health insurance', output:'Claims dashboards, KPI tracking',
+   points:['Designed Power BI claims dashboards and leadership KPI tracking, driving a 40% operational efficiency gain.',
+           'Built SSIS ETL pipelines for accurate, timely data delivery.'],
+   tools:['Power BI','SSIS','ETL','KPI reporting']}
+];
+const skills = [
+  {table:'BI and visualization', open:true, fields:['Power BI Desktop','Power BI Service','DAX','Power Query (M)','SSRS','SSAS','KPI dashboards']},
+  {table:'Data and SQL', open:true, fields:['Microsoft SQL Server','T-SQL','Views','Stored procedures','Query performance tuning','PL/SQL to T-SQL migration','Python']},
+  {table:'Data platform and ETL', fields:['Microsoft Fabric lakehouse','Microsoft Fabric warehouse','SSIS','ETL','Data warehousing']},
+  {table:'Data modeling', fields:['Semantic models','Star schema','Dimensional modeling','Fact and dimension tables']},
+  {table:'Healthcare domain', fields:['Revenue cycle management','Denials','Accounts receivable','Collections','Patient estimates','Health insurance claims']}
+];
+
+/* ---------- Gantt ---------- */
+const idx = ([y,m]) => (y-2022)*12 + (m-7);
+const TOTAL = 54; // Jul 2022 to Dec 2026
+const NOW = idx([2026,11]);
+const gantt = document.getElementById('gantt');
+const growers = [];
+timeline.forEach(t => {
+  const s = idx(t.start), e = t.end ? idx(t.end) : NOW;
+  const row = document.createElement('div');
+  row.className = 'g-row';
+  const endText = t.end ? `${t.end[1]}/${t.end[0]}` : 'present';
+  row.innerHTML = `<div class="g-label${t.child?' child':''}">${t.label}${t.sub?`<small>${t.sub}</small>`:''}</div>
+    <div class="track" role="img" aria-label="${t.label}, ${t.start[1]}/${t.start[0]} to ${endText}">
+      <div class="gbar ${t.kind} grow" style="left:${s/TOTAL*100}%"></div></div>`;
+  gantt.appendChild(row);
+  growers.push([row.querySelector('.gbar'), (e+1-s)/TOTAL*100]);
+});
+const axis = document.getElementById('axis');
+[2023,2024,2025,2026].forEach(y => {
+  const sp = document.createElement('span');
+  sp.style.left = (idx([y,1])/TOTAL*100)+'%';
+  sp.textContent = y;
+  axis.appendChild(sp);
+});
+
+/* ---------- Bar charts ---------- */
+function bars(el, data, max){
+  data.forEach(d => {
+    const row = document.createElement('div');
+    row.className = 'b-row';
+    row.innerHTML = `<div class="b-label">${d.label}${d.sub?`<small>${d.sub}</small>`:''}</div>
+      <div class="b-track"><div class="bbar grow${d.gold?' gold':''}"></div></div>
+      <div class="b-val">${d.text}</div>`;
+    el.appendChild(row);
+    growers.push([row.querySelector('.bbar'), d.value/max*100]);
+  });
+}
+bars(document.getElementById('byEmployer'), byEmployer, 50);
+bars(document.getElementById('impact'), impact, 60);
+
+/* ---------- Load moment: bars grow, KPIs count up ---------- */
+function setWidths(){ growers.forEach(([el,w]) => el.style.width = w+'%'); }
+if (reduce) setWidths(); else requestAnimationFrame(() => requestAnimationFrame(setWidths));
+
+document.querySelectorAll('.num').forEach(n => {
+  const target = +n.dataset.target, suffix = n.dataset.suffix;
+  if (reduce) return;
+  const t0 = performance.now(), dur = 900;
+  (function tick(t){
+    const p = Math.min((t-t0)/dur, 1), eased = 1-Math.pow(1-p,3);
+    n.textContent = Math.round(target*eased) + (p===1 ? suffix : '');
+    if (p < 1) requestAnimationFrame(tick);
+  })(t0);
+});
+
+/* ---------- Projects: slicer, matrix, drill-through ---------- */
+const rows = document.getElementById('projRows');
+const detail = document.getElementById('detail');
+let selected = 'simonmed';
+
+function showDetail(id){
+  const p = projects.find(x => x.id === id);
+  selected = id;
+  rows.querySelectorAll('tr').forEach(tr => tr.classList.toggle('selected', tr.dataset.id === id));
+  detail.innerHTML = `<h2>${p.name}</h2><p class="eng">${p.title}</p>
+    <dl class="meta">
+      <div><dt>Employer</dt><dd>${p.company}</dd></div>
+      <div><dt>Client type</dt><dd>${p.domain}</dd></div>
+      ${p.period ? `<div><dt>Period</dt><dd>${p.period}</dd></div>` : ''}
+    </dl>
+    <h3>What I delivered</h3>
+    <ul>${p.points.map(x => `<li>${x}</li>`).join('')}</ul>
+    <h3>Tools</h3>
+    <div class="chips">${p.tools.map(t => `<span class="chip">${t}</span>`).join('')}</div>`;
+}
+function renderRows(filter){
+  const list = projects.filter(p => filter === 'all' || p.company === filter);
+  rows.innerHTML = list.map(p => `<tr tabindex="0" data-id="${p.id}">
+    <td class="client">${p.name}</td><td>${p.title}</td><td>${p.company}</td><td>${p.output}</td></tr>`).join('');
+  rows.querySelectorAll('tr').forEach(tr => {
+    tr.addEventListener('click', () => showDetail(tr.dataset.id));
+    tr.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); showDetail(tr.dataset.id); } });
+  });
+  showDetail(list.some(p => p.id === selected) ? selected : list[0].id);
+}
+document.querySelectorAll('.chip-btn').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('.chip-btn').forEach(x => x.setAttribute('aria-pressed', x === b));
+  renderRows(b.dataset.filter);
+}));
+renderRows('all');
+
+/* ---------- Skills as a Fields pane ---------- */
+document.getElementById('fields').innerHTML = skills.map(s => `
+  <details${s.open ? ' open' : ''}>
+    <summary><span class="tbl-icon" aria-hidden="true"></span>${s.table}</summary>
+    <ul>${s.fields.map(f => `<li>${f}</li>`).join('')}</ul>
+  </details>`).join('');
+
+/* ---------- Page tabs ---------- */
+const tabs = [...document.querySelectorAll('[role="tab"]')];
+function selectTab(tab){
+  tabs.forEach(t => {
+    const on = t === tab;
+    t.setAttribute('aria-selected', on);
+    t.tabIndex = on ? 0 : -1;
+    document.getElementById(t.getAttribute('aria-controls')).classList.toggle('active', on);
+  });
+  window.scrollTo({top:0, behavior: reduce ? 'auto' : 'smooth'});
+}
+tabs.forEach((t,i) => {
+  t.addEventListener('click', () => selectTab(t));
+  t.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+      const next = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+      next.focus(); selectTab(next);
+    }
+  });
+});
+</script>
+</body>
+</html>
